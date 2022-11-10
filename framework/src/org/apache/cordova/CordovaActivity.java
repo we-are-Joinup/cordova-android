@@ -31,18 +31,22 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 /**
  * This class is the main Android activity that represents the Cordova
@@ -92,6 +96,8 @@ public class CordovaActivity extends AppCompatActivity {
 
     // Flag to keep immersive mode if set to fullscreen
     protected boolean immersiveMode;
+    // Bottom margin for higher android versions
+    private int marginBottom = 0;
 
     // Read from config.xml:
     protected CordovaPreferences preferences;
@@ -139,6 +145,11 @@ public class CordovaActivity extends AppCompatActivity {
         } else {
             getWindow().setFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN,
                     WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                WindowInsets insets = this.getWindowManager().getCurrentWindowMetrics().getWindowInsets();
+                marginBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            }
         }
 
         super.onCreate(savedInstanceState);
@@ -183,9 +194,13 @@ public class CordovaActivity extends AppCompatActivity {
     protected void createViews() {
         //Why are we setting a constant as the ID? This should be investigated
         appView.getView().setId(100);
-        appView.getView().setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout.LayoutParams frameLayout = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT);
+        if (this.marginBottom != 0) {
+            frameLayout.setMargins( 0, 0, 0, this.marginBottom );
+        }
+        appView.getView().setLayoutParams(frameLayout);
 
         setContentView(appView.getView());
 
